@@ -13,11 +13,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+// Import Log4j Logger class
+import org.apache.log4j.Logger;
+
 /**
  * The purpose of this class is to read and merge financial transactions, and print a summary:
- * - total amount 
+ * - total amount
  * - highest/lowest amount
- * - number of transactions 
+ * - number of transactions
  * @author jens dietrich
  */
 public class MergeTransactions {
@@ -25,22 +28,25 @@ public class MergeTransactions {
 	private static DateFormat DATE_FORMAT = new SimpleDateFormat("dd-MM-yyyy");
 	private static NumberFormat CURRENCY_FORMAT = NumberFormat.getCurrencyInstance(Locale.getDefault());
 
+	// Create two loggers as specified in requirements
+	private static final Logger FILE_LOGGER = Logger.getLogger("FILE");
+	private static final Logger TRANSACTIONS_LOGGER = Logger.getLogger("TRANSACTIONS");
+
 	public static void main(String[] args) {
 		List<Purchase> transactions = new ArrayList<Purchase>();
-		
-		// read data from 4 files
+
+		// Read data from 4 files
 		readData("transactions1.csv",transactions);
 		readData("transactions2.csv",transactions);
 		readData("transactions3.csv",transactions);
 		readData("transactions4.csv",transactions);
-		
-		// print some info for the user
-		System.out.println("" + transactions.size() + " transactions imported");
-		System.out.println("total value: " + CURRENCY_FORMAT.format(computeTotalValue(transactions)));
-		System.out.println("max value: " + CURRENCY_FORMAT.format(computeMaxValue(transactions)));
 
+		// Print some info for the user - INFO level for TRANSACTIONS logger
+		TRANSACTIONS_LOGGER.info("" + transactions.size() + " transactions imported");
+		TRANSACTIONS_LOGGER.info("total value: " + CURRENCY_FORMAT.format(computeTotalValue(transactions)));
+		TRANSACTIONS_LOGGER.info("max value: " + CURRENCY_FORMAT.format(computeMaxValue(transactions)));
 	}
-	
+
 	private static double computeTotalValue(List<Purchase> transactions) {
 		double v = 0.0;
 		for (Purchase p:transactions) {
@@ -48,7 +54,7 @@ public class MergeTransactions {
 		}
 		return v;
 	}
-	
+
 	private static double computeMaxValue(List<Purchase> transactions) {
 		double v = 0.0;
 		for (Purchase p:transactions) {
@@ -57,13 +63,13 @@ public class MergeTransactions {
 		return v;
 	}
 
-	// read transactions from a file, and add them to a list
+	// Read transactions from a file, and add them to a list
 	private static void readData(String fileName, List<Purchase> transactions) {
-		
+
 		File file = new File(fileName);
 		String line = null;
-		// print info for user
-		System.out.println("import data from " + fileName);
+		// Print info for user - INFO level for FILE logger
+		FILE_LOGGER.info("import data from " + fileName);
 		BufferedReader reader = null;
 		try {
 			reader = new BufferedReader(new FileReader(file));
@@ -75,35 +81,31 @@ public class MergeTransactions {
 						DATE_FORMAT.parse(values[2])
 				);
 				transactions.add(purchase);
-				// this is for debugging only
-				System.out.println("imported transaction " + purchase);
-			} 
+				// This is for debugging only - DEBUG level for FILE logger
+				FILE_LOGGER.debug("imported transaction " + purchase);
+			}
 		}
 		catch (FileNotFoundException x) {
-			// print warning
-			x.printStackTrace();
-			System.err.println("file " + fileName + " does not exist - skip");
+			// Print warning - WARN level for FILE logger
+			FILE_LOGGER.warn("file " + fileName + " does not exist - skip", x);
 		}
 		catch (IOException x) {
-			// print error message and details
-			x.printStackTrace();
-			System.err.println("problem reading file " + fileName);
+			// Print error message and details - ERROR level for FILE logger
+			FILE_LOGGER.error("problem reading file " + fileName, x);
 		}
-		// happens if date parsing fails
-		catch (ParseException x) { 
-			// print error message and details
-			x.printStackTrace();
-			System.err.println("cannot parse date from string - please check whether syntax is correct: " + line);	
+		// Happens if date parsing fails
+		catch (ParseException x) {
+			// Print error message and details - ERROR level for FILE logger
+			FILE_LOGGER.error("cannot parse date from string - please check whether syntax is correct: " + line, x);
 		}
-		// happens if double parsing fails
+		// Happens if double parsing fails
 		catch (NumberFormatException x) {
-			// print error message and details
-			System.err.println("cannot parse double from string - please check whether syntax is correct: " + line);	
+			// Print error message and details - ERROR level for FILE logger
+			FILE_LOGGER.error("cannot parse double from string - please check whether syntax is correct: " + line, x);
 		}
 		catch (Exception x) {
-			// any other exception 
-			// print error message and details
-			System.err.println("exception reading data from file " + fileName + ", line: " + line);	
+			// Any other exception - ERROR level for FILE logger
+			FILE_LOGGER.error("exception reading data from file " + fileName + ", line: " + line, x);
 		}
 		finally {
 			try {
@@ -111,10 +113,9 @@ public class MergeTransactions {
 					reader.close();
 				}
 			} catch (IOException e) {
-				// print error message and details
-				System.err.println("cannot close reader used to access " + fileName);
+				// Print error message and details - ERROR level for FILE logger
+				FILE_LOGGER.error("cannot close reader used to access " + fileName, e);
 			}
 		}
 	}
-
 }

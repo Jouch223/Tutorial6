@@ -4,22 +4,22 @@ import java.util.Date;
 
 /**
  * A domain class representing a single transaction.
- * @param jens dietrich
+ * @author jens dietrich
  */
 public class Purchase {
 
-	
+
 	private String retailer = "";
 	private double amount = 0.0;
 	private Date date = null;
-	
+
 	public Purchase(String retailer, double amount, Date date) {
 		super();
 		this.retailer = retailer;
 		this.amount = amount;
 		this.date = date;
 	}
-	
+
 	@Override
 	public String toString() {
 		return "Purchase [retailer=" + retailer + ", amount=" + amount
@@ -80,7 +80,4 @@ public class Purchase {
 			return false;
 		return true;
 	}
-
-		
-
 }
